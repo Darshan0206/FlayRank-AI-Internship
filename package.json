@@ -1,16 +1,28 @@
 {
   "name": "first-crud-api",
   "version": "1.0.0",
-  "description": "A layered SQLite CRUD API for tasks with Swagger UI.",
+  "description": "A layered PostgreSQL CRUD API with Docker Compose and Swagger UI.",
   "main": "index.js",
-  "scripts": { "start": "node index.js" },
-  "keywords": ["express", "crud", "swagger", "layered-architecture"],
+  "scripts": {
+    "start": "node --env-file=.env index.js"
+  },
+  "keywords": [
+    "express",
+    "crud",
+    "swagger",
+    "layered-architecture"
+  ],
   "license": "MIT",
   "type": "commonjs",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
+  "allowScripts": {
+    "libpq@1.11.0": true
+  },
   "dependencies": {
-    "better-sqlite3": "^13.2.0",
     "express": "^5.2.1",
+    "pg-native": "^3.9.1",
     "swagger-ui-express": "^5.0.1"
   }
 }
