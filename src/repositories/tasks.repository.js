@@ -14,7 +14,10 @@ module.exports = {
   findById(id) {
     return toTask(db.prepare('SELECT * FROM tasks WHERE id = ?').get(id));
   },
-  create: store.create,
+  create({ title }) {
+    const result = db.prepare('INSERT INTO tasks (title, done) VALUES (?, ?)').run(title, 0);
+    return toTask(db.prepare('SELECT * FROM tasks WHERE id = ?').get(Number(result.lastInsertRowid)));
+  },
   update: store.update,
   remove: store.remove,
 };
