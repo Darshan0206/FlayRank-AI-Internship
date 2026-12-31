@@ -53,11 +53,18 @@ curl -i -X DELETE http://localhost:3000/tasks/4
 curl -i http://localhost:3000/tasks/4
 ```
 
-Example response from `GET /tasks/1` (the date and ETag vary by run):
+Example `curl -i` output from `GET /tasks/1` (the date and ETag vary by run):
 
-```http
+```console
+$ curl -i http://localhost:3000/tasks/1
 HTTP/1.1 200 OK
+X-Powered-By: Express
 Content-Type: application/json; charset=utf-8
+Content-Length: 50
+ETag: W/"32-SRKHwDuJEdRMW9LDDS3gTqWlcCY"
+Date: Thu, 31 Dec 2026 13:24:26 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
 
 {"id":1,"title":"Read the assignment","done":true}
 ```
