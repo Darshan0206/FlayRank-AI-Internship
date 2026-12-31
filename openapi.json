@@ -3,7 +3,7 @@
   "info": {
     "title": "Task API",
     "version": "1.0",
-    "description": "A small in-memory to-do list API built with Express."
+    "description": "A small SQLite-backed to-do list API built with Express."
   },
   "servers": [{ "url": "http://localhost:3000" }],
   "tags": [{ "name": "Tasks", "description": "CRUD operations on tasks" }],

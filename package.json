@@ -1,19 +1,13 @@
 {
   "name": "first-crud-api",
   "version": "1.0.0",
-  "description": "A layered in-memory CRUD API for tasks with Swagger UI.",
+  "description": "A layered SQLite CRUD API for tasks with Swagger UI.",
   "main": "index.js",
-  "scripts": {
-    "start": "node index.js"
-  },
-  "keywords": [
-    "express",
-    "crud",
-    "swagger",
-    "layered-architecture"
-  ],
+  "scripts": { "start": "node index.js" },
+  "keywords": ["express", "crud", "swagger", "layered-architecture"],
   "license": "MIT",
   "type": "commonjs",
+  "engines": { "node": ">=22" },
   "dependencies": {
     "better-sqlite3": "^13.2.0",
     "express": "^5.2.1",

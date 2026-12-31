@@ -1,4 +1,4 @@
-// Stage 1: reads come from SQLite; writes move over in the next stages.
+// SQLite persistence for task records.
 const db = require('../database');
 
 function toTask(row) {

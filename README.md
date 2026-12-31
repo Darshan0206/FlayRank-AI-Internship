@@ -1,21 +1,22 @@
 # Task API
 
-A small task API built with Node.js and Express. It uses a layered design and
-keeps data in memory only. Restarting the server restores three example tasks.
+A layered Express CRUD API with SQLite persistence. Tasks survive server restarts.
 
 ## Run locally
 
-Requires Node.js 18 or newer. From the project directory, install dependencies
-once and start the server:
+Requires Node.js 22 or newer. From the project directory, run:
 
 ```bash
 npm install
 npm start
 ```
 
-The server listens at <http://localhost:3000>. Swagger UI is at
-<http://localhost:3000/docs>. Set `PORT` to change the port (for example,
-`$env:PORT=4000; npm start` in PowerShell or `PORT=4000 npm start` in macOS/Linux).
+The API listens at <http://localhost:3000> and Swagger UI is at
+<http://localhost:3000/docs>. On startup, the app creates `tasks.db` in the
+project root, creates the `tasks` table if needed, and inserts the three sample
+tasks when the table is empty. SQLite needs no separate server, so it keeps
+local development and clean-machine setup simple. The database file is ignored
+by Git; every clone creates its own on first start.
 
 ## Endpoints
 
@@ -27,21 +28,15 @@ The server listens at <http://localhost:3000>. Swagger UI is at
 | PUT | `/tasks/:id` | `200` updated task | `400` invalid body, `404` unknown id |
 | DELETE | `/tasks/:id` | `204` empty response | `404` unknown id |
 
-Errors return JSON in the form `{ "error": "message" }`. A task has this shape:
-
-```json
-{ "id": 4, "title": "Buy milk", "done": false }
-```
-
-`POST` requires a non-empty string `title`. `PUT` accepts a non-empty string
-`title`, a boolean `done`, or both. At least one valid field is required.
+Errors return JSON in the form `{ "error": "message" }`. `POST` requires a
+non-empty string `title`. `PUT` accepts a non-empty string `title`, a boolean
+`done`, or both; at least one valid field is required.
 
 ## Verify with curl
 
-With the server running, this full cycle creates a task, reads it, updates it,
-reads the update, and deletes it. The seed data uses IDs 1–3, so the first new
-task gets ID 4. Run the block again to see the same cycle against a fresh server
-process (restart `npm start` between runs).
+Create a task and keep the `id` returned in the response for the remaining
+requests. After restarting the server, repeat `GET /tasks/:id` to confirm the
+task persisted.
 
 ```bash
 curl -i http://localhost:3000/tasks
@@ -53,42 +48,46 @@ curl -i -X DELETE http://localhost:3000/tasks/4
 curl -i http://localhost:3000/tasks/4
 ```
 
-Example `curl -i` output from `GET /tasks/1` (the date and ETag vary by run):
+The first create in a new database receives ID `4`. The expected success codes
+are `200`, `201`, `200`, and `204`; reading the deleted task returns `404` with
+JSON error text.
+
+Example `curl -i` response from creating a task:
 
 ```console
-$ curl -i http://localhost:3000/tasks/1
-HTTP/1.1 200 OK
-X-Powered-By: Express
+HTTP/1.1 201 Created
 Content-Type: application/json; charset=utf-8
-Content-Length: 50
-ETag: W/"32-SRKHwDuJEdRMW9LDDS3gTqWlcCY"
-Date: Thu, 31 Dec 2026 13:24:26 GMT
-Connection: keep-alive
-Keep-Alive: timeout=5
 
-{"id":1,"title":"Read the assignment","done":true}
+{"id":4,"title":"Buy milk","done":false}
 ```
 
-## Stage 5: Swagger UI
+## Stage 4: SQLite query
+
+The query below was run directly against `tasks.db` with the SQLite CLI. It
+returned the three seeded rows, and direct SQL updates/deletes were reflected by
+`GET /tasks` immediately.
+
+```sql
+SELECT * FROM tasks;
+```
+
+The full Stage 4 query list is in [`docs/stage4-queries.sql`](docs/stage4-queries.sql).
+
+## Swagger UI
 
 ![Swagger UI showing all five task endpoints](docs/swagger-ui.png)
 
-Open <http://localhost:3000/docs>, expand each endpoint and select **Try it
-out**. Create a task, list tasks, update the created task, and delete it using Swagger UI. The
-interactive page is generated from [openapi.json](openapi.json).
+Open <http://localhost:3000/docs> and use **Try it out** to create, list, update,
+and delete a task.
 
 ## Layered structure
 
 ```text
-index.js                         starts the server
-src/app.js                       wires Express, routes, and middleware
-src/routes/tasks.routes.js       HTTP request and response handling
-src/services/tasks.service.js    validation and task rules
-src/repositories/tasks.repository.js data access interface
-src/data/tasks.js                in-memory list
-src/middleware/                  JSON errors and unknown routes
-openapi.json                     Swagger/OpenAPI definition
+index.js                              starts the server and database initialization
+src/app.js                            wires Express, routes, and middleware
+src/routes/tasks.routes.js            HTTP request and response handling
+src/services/tasks.service.js         validation and task rules
+src/repositories/tasks.repository.js  parameterized SQLite queries
+src/database.js                       database file, schema, and initial seed
+openapi.json                          Swagger/OpenAPI definition
 ```
-
-There is no database or file persistence. The repository layer can be replaced
-if storage changes later while routes and business rules remain separate.
