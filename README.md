@@ -69,13 +69,13 @@ Keep-Alive: timeout=5
 {"id":1,"title":"Read the assignment","done":true}
 ```
 
-## Verify with Swagger UI
+## Stage 5: Swagger UI
 
 ![Swagger UI showing all five task endpoints](docs/swagger-ui.png)
 
 Open <http://localhost:3000/docs>, expand each endpoint and select **Try it
-out**. Create a task, use the returned ID for GET and PUT, then DELETE it. The
-interactive page is generated from [`openapi.json`](openapi.json).
+out**. Create a task, list tasks, update the created task, and delete it using Swagger UI. The
+interactive page is generated from [openapi.json](openapi.json).
 
 ## Layered structure
 
