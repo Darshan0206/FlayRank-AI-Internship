@@ -8,9 +8,7 @@ function requireObject(body) {
 }
 
 function requireId(id) {
-  if (!Number.isInteger(id) || id < 1) {
-    throw new NotFoundError(`Task ${id} not found`);
-  }
+  if (!Number.isInteger(id) || id < 1) throw new NotFoundError('Task not found');
 }
 
 function listTasks() {
@@ -20,7 +18,7 @@ function listTasks() {
 function getTask(id) {
   requireId(id);
   const task = repository.findById(id);
-  if (!task) throw new NotFoundError(`Task ${id} not found`);
+  if (!task) throw new NotFoundError('Task not found');
   return task;
 }
 
